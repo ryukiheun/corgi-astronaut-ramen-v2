@@ -20,7 +20,11 @@ def main() -> int:
     out_dir = os.environ.get("OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
+    # Copy via a temp file in the same directory, then rename, so the
+    # judge never sees a half-written entry.png.
+    tmp = dst + ".tmp"
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dst)
     print(f"wrote {dst} ({os.path.getsize(dst)} bytes)")
     return 0
 
